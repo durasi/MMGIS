@@ -64,6 +64,16 @@ jobs:
           echo ""
           echo "SARIF files for SonarQube:"
           echo "$sarif_list"
+      # Make the raw + processed SARIF available for download so attribution
+      # issues can be inspected offline (per the AMMOS scanning setup guide).
+      - name: Upload SARIF Artifacts
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: codeql-sarif
+          path: ${{ env.RESULTS_DIR }}/*.sarif
+          if-no-files-found: warn
+          retention-days: 14
       - name: SonarQube Scan
         uses: SonarSource/sonarqube-scan-action@fd88b7d7ccbaefd23d8f36f73b59db7a3d246602 # v6
         env:
